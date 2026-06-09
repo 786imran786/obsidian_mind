@@ -4,6 +4,12 @@ import random
 import string
 from flask_socketio import SocketIO, emit, join_room
 from flask import request
+import chess
+
+
+
+
+
 app = Flask(__name__)
 
 socketio = SocketIO(
@@ -84,12 +90,23 @@ def draw(board):
 
     return True
 
+chess_games = {}
+
+
+
+
+
 @app.route('/')
 def home():
     return render_template('home.html')
 @app.route('/ttt_multiplayer')
 def ttt_multiplayer():
-    return render_template('index.html')
+    return render_template('tictacktoemulti.html')
+
+@app.route('/chess_multiplayer')
+def chess_multiplayer():
+    return render_template('chessmulti.html')
+    
 
 @socketio.on('hello')
 def handle_hello(data):
@@ -317,6 +334,393 @@ def handle_chat(data):
             "message": data["message"]
         },
         room=room
+    )
+
+
+
+#chessn start
+
+@socketio.on('create_chess_game')
+def create_chess_game(data):
+
+    room_code = ''.join(
+        random.choices(
+            string.ascii_uppercase + string.digits,
+            k=6
+        )
+    )
+
+    join_room(room_code)
+
+    chess_games[room_code] = {
+
+        "player1": {
+            "name": data["player_name"],
+            "color": "white",
+            "sid": request.sid
+        },
+
+        "player2": None,
+
+        "board": chess.Board(),
+
+        "game_over": False,
+        "rematch_requests": set(),
+        "moves": [],
+        "captured_white": [],
+        "captured_black": []
+    }
+
+    emit(
+        "chess_room_created",
+        {
+            "room_code": room_code
+        }
+    )
+@socketio.on('join_chess_game')
+def join_chess_game(data):
+
+    room = data["room_code"]
+
+    if room not in chess_games:
+
+        emit(
+            "error",
+            {
+                "message": "Room not found"
+            }
+        )
+
+        return
+
+    chess_games[room]["player2"] = {
+
+        "name": data["player_name"],
+        "color": "black",
+        "sid": request.sid
+    }
+
+    join_room(room)
+
+    emit(
+    "chess_started",
+    {
+        "player1": chess_games[room]["player1"],
+        "player2": chess_games[room]["player2"],
+        "room": room,
+        "fen": chess_games[room]["board"].board_fen()
+    },
+    room=room
+    )
+
+@socketio.on("make_chess_move")
+def make_chess_move(data):
+
+    room = data["room"]
+
+    game = chess_games[room]
+
+    if game["game_over"]:
+
+        emit(
+            "error",
+            {
+                "message": "Game is over"
+            }
+        )
+
+        return
+
+    sid = request.sid
+
+    # ==========================
+    # TURN VALIDATION
+    # ==========================
+
+    if game["board"].turn == chess.WHITE:
+
+        if sid != game["player1"]["sid"]:
+
+            emit(
+                "error",
+                {
+                    "message": "White's turn"
+                }
+            )
+
+            return
+
+    else:
+
+        if sid != game["player2"]["sid"]:
+
+            emit(
+                "error",
+                {
+                    "message": "Black's turn"
+                }
+            )
+
+            return
+
+    from_square = data["from"]
+    to_square = data["to"]
+    promotion = data.get("promotion")
+    # ==========================
+    # PIECE VALIDATION
+    # ==========================
+
+    piece = game["board"].piece_at(
+        chess.parse_square(from_square)
+    )
+
+    if piece is None:
+
+        emit(
+            "error",
+            {
+                "message": "No piece selected"
+            }
+        )
+
+        return
+
+    if game["board"].turn == chess.WHITE:
+
+        if piece.color != chess.WHITE:
+
+            emit(
+                "error",
+                {
+                    "message": "Select your own piece"
+                }
+            )
+
+            return
+
+    else:
+
+        if piece.color != chess.BLACK:
+
+            emit(
+                "error",
+                {
+                    "message": "Select your own piece"
+                }
+            )
+
+            return
+
+    # ==========================
+    # MOVE VALIDATION
+    # ==========================
+
+    if promotion:
+
+        move = chess.Move.from_uci(
+        from_square +
+        to_square +
+        promotion.lower()
+    )
+
+    else:
+
+        move = chess.Move.from_uci(
+        from_square +
+        to_square
+    )
+
+    if move not in game["board"].legal_moves:
+
+        emit(
+            "error",
+            {
+                "message": "Illegal move"
+            }
+        )
+
+        return
+
+    # ==========================
+    # MAKE MOVE
+    # ==========================
+    captured_piece = None
+
+    if game["board"].is_capture(move):
+
+        captured_piece = game["board"].piece_at(
+            move.to_square
+        )
+
+    game["board"].push(move)
+    game["last_move"] = {
+    "from": from_square,
+    "to": to_square
+}
+    if captured_piece:
+
+        if captured_piece.color == chess.WHITE:
+
+            game["captured_white"].append(
+                captured_piece.symbol()
+            )
+
+        else:
+
+            game["captured_black"].append(
+                captured_piece.symbol()
+            )
+    
+    game["moves"].append(
+    move.uci()
+)
+    emit(
+    "move_history",
+    {
+        "moves": game["moves"]
+    },
+    room=room
+    )
+    
+
+    # ==========================
+    # CHECKMATE
+    # ==========================
+
+    if game["board"].is_checkmate():
+
+        winner = (
+            game["player1"]["name"]
+            if game["board"].turn == chess.BLACK
+            else game["player2"]["name"]
+        )
+
+        emit(
+            "chess_game_over",
+            {
+                "winner": winner,
+                "reason": "Checkmate"
+            },
+            room=room
+        )
+
+        game["game_over"] = True
+
+        return
+
+    # ==========================
+    # STALEMATE
+    # ==========================
+
+    if game["board"].is_stalemate():
+
+        game["game_over"] = True
+
+        emit(
+            "chess_draw",
+            {
+                "reason": "Stalemate"
+            },
+            room=room
+        )
+
+        return
+
+    # ==========================
+    # CHECK
+    # ==========================
+
+    check = game["board"].is_check()
+
+    # ==========================
+    # UPDATE BOARD
+    # ==========================
+    turn = (
+    "White"
+    if game["board"].turn == chess.WHITE
+    else "Black"
+)
+    emit(
+    "board_state",
+    {
+        "fen": game["board"].board_fen(),
+        "turn": turn,
+        "check": check,
+        "last_move": game["last_move"],
+        "captured_white": game["captured_white"],
+        "captured_black": game["captured_black"]
+    },
+    room=room
+)
+@socketio.on("get_legal_moves")
+def get_legal_moves(data):
+
+    room = data["room"]
+
+    game = chess_games[room]
+
+    square = data["square"]
+
+    piece_square = chess.parse_square(square)
+
+    legal_moves = []
+
+    for move in game["board"].legal_moves:
+
+        if move.from_square == piece_square:
+
+            legal_moves.append(
+                chess.square_name(move.to_square)
+            )
+
+    emit(
+        "legal_moves",
+        {
+            "moves": legal_moves
+        }
+    )
+
+@socketio.on("chess_rematch_request")
+def chess_rematch_request(data):
+
+    room = data["room"]
+
+    game = chess_games[room]
+
+    game["rematch_requests"].add(
+        request.sid
+    )
+
+    if len(
+        game["rematch_requests"]
+    ) == 2:
+
+        game["board"] = chess.Board()
+        game["moves"] = []
+        game["captured_white"] = []
+        game["captured_black"] = []
+        game["game_over"] = False
+        game["last_move"] = None
+
+        game["rematch_requests"].clear()
+        emit(
+            "chess_rematch_started",
+            {
+                "fen":
+                game["board"].board_fen()
+            },
+            room=room
+        )
+@socketio.on("chess_chat_message")
+def chess_chat_message(data):
+
+    emit(
+        "chess_chat_message",
+        {
+            "player": data["player"],
+            "message": data["message"]
+        },
+        room=data["room"]
     )
 if __name__ == '__main__':
     socketio.run(app, debug=True)

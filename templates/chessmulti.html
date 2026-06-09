@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Multiplayer</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --gold: #FABE32;
+            --gold-dim: rgba(250, 190, 50, 0.08);
+            --gold-border: rgba(250, 190, 50, 0.25);
+            --bg: #09090E;
+            --surface: rgba(26, 26, 46, 0.45);
+            --surface2: rgba(19, 19, 38, 0.6);
+            --border: rgba(255, 255, 255, 0.06);
+            --border2: rgba(255, 255, 255, 0.1);
+            --text: #F1F5F9;
+            --muted: #64748B;
+            --muted2: #8E9AA8;
+            --sq-light: #EEEED2; /* Premium Light Cream */
+            --sq-dark: #769656;  /* Premium Tournament Green */
+            --win: #10B981;
+            --check: #EF4444;
+            --last-move: rgba(255, 255, 0, 0.3);
+        }
+
+        html,
+        body {
+            background: var(--bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(250, 190, 50, 0.05) 0px, transparent 50%);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ===== LOBBY ===== */
+        #lobby {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .lobby-inner {
+            width: 100%;
+            max-width: 460px;
+            text-align: center;
+        }
+
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(24px, 5vw, 36px);
+            font-weight: 900;
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+            text-shadow: 0 0 20px rgba(250, 190, 50, 0.2);
+        }
+
+        .logo-icon {
+            color: var(--gold);
+        }
+
+        .tagline {
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 36px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px;
+            padding: 32px;
+            text-align: left;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+        }
+
+        .card-label {
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 14px;
+            font-weight: 600;
+        }
+
+        .field {
+            width: 100%;
+            background: rgba(9, 9, 14, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 15px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.25s ease;
+            margin-bottom: 16px;
+        }
+
+        .field:focus {
+            border-color: rgba(250, 190, 50, 0.5);
+            box-shadow: 0 0 12px rgba(250, 190, 50, 0.15);
+            background: rgba(9, 9, 14, 0.8);
+        }
+
+        .btn-gold {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(135deg, var(--gold), #D9A014);
+            color: #0F0F1A;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 12px rgba(250, 190, 50, 0.15);
+        }
+
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #FCD34D, var(--gold));
+            box-shadow: 0 6px 20px rgba(250, 190, 50, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .btn-gold:active {
+            transform: scale(0.98);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 20px 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .join-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .join-row input {
+            flex: 1;
+            background: rgba(9, 9, 14, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 15px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .join-row input:focus {
+            border-color: rgba(250, 190, 50, 0.5);
+            box-shadow: 0 0 12px rgba(250, 190, 50, 0.15);
+            background: rgba(9, 9, 14, 0.8);
+        }
+
+        .btn-join {
+            background: linear-gradient(135deg, var(--gold), #D9A014);
+            color: #0F0F1A;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Orbitron', monospace;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 12px rgba(250, 190, 50, 0.15);
+        }
+
+        .btn-join:hover {
+            background: linear-gradient(135deg, #FCD34D, var(--gold));
+            box-shadow: 0 6px 20px rgba(250, 190, 50, 0.35);
+        }
+
+        .btn-join:active {
+            transform: scale(0.98);
+        }
+
+        .room-code-box {
+            background: var(--gold-dim);
+            border: 1px dashed var(--gold-border);
+            border-radius: 12px;
+            padding: 16px;
+            font-family: 'Orbitron', monospace;
+            font-size: 24px;
+            letter-spacing: 8px;
+            color: var(--gold);
+            text-align: center;
+            margin-top: 24px;
+            display: none;
+            text-shadow: 0 0 10px rgba(250, 190, 50, 0.25);
+        }
+
+        /* ===== GAME LAYOUT ===== */
+        #game {
+            display: none;
+            padding: 24px 16px;
+            min-height: 100vh;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .game-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1100px;
+            margin: 0 auto 16px;
+        }
+
+        .game-logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: 1.5px;
+        }
+
+        .color-badge {
+            font-family: 'Orbitron', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 16px;
+            border-radius: 20px;
+            letter-spacing: 1px;
+        }
+
+        .badge-white {
+            background: rgba(255, 255, 255, 0.08);
+            color: #F1F5F9;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .badge-black {
+            background: var(--gold-dim);
+            color: var(--gold);
+            border: 1px solid var(--gold-border);
+        }
+
+        /* players */
+        .players-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            max-width: 1100px;
+            margin: 0 auto 16px;
+        }
+
+        .p-tag {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            min-width: 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .p-tag span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .p-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+        }
+
+        .p-icon.white {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .p-icon.black {
+            background: var(--gold-dim);
+            color: var(--gold);
+            border: 1px solid var(--gold-border);
+        }
+
+        .vs {
+            font-family: 'Orbitron', monospace;
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* turn bar */
+        .turn-bar {
+            max-width: 1100px;
+            margin: 0 auto 16px;
+            text-align: center;
+        }
+
+        .turn-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 24px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            letter-spacing: 0.5px;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .turn-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 1.2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.4;
+                transform: scale(0.65);
+            }
+        }
+
+        /* two-column layout */
+        .game-body {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+            align-items: start;
+        }
+
+        /* BOARD */
+        .board-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+        }
+
+        .board-coords-wrap {
+            display: grid;
+            grid-template-columns: 24px 1fr;
+            grid-template-rows: 1fr 24px;
+            gap: 4px;
+        }
+
+        #board {
+            width: 100%;
+            aspect-ratio: 1;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            border-radius: 12px;
+            overflow: hidden;
+            grid-row: 1;
+            grid-column: 2;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border2);
+        }
+
+        .rank-labels {
+            grid-row: 1;
+            grid-column: 1;
+            display: flex;
+            flex-direction: column;
+            padding-right: 4px;
+        }
+
+        .rank-labels span,
+        .file-labels span {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: var(--muted);
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+        }
+
+        .file-labels {
+            grid-row: 2;
+            grid-column: 2;
+            display: flex;
+            flex-direction: row;
+            padding-top: 4px;
+        }
+
+        .square {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            aspect-ratio: 1;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            transition: background-color 0.15s ease;
+        }
+
+        .light {
+            background: var(--sq-light);
+        }
+
+        .dark {
+            background: var(--sq-dark);
+        }
+
+        /* Hover Overlay */
+        .square::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0);
+            transition: background 0.1s;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .square:hover::before {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .square.selected {
+            box-shadow: inset 0 0 0 3px var(--gold);
+            z-index: 3;
+        }
+
+        /* Highlights */
+        .square.last-move {
+            background-color: var(--last-move) !important;
+        }
+
+        .square.in-check {
+            background-color: rgba(239, 68, 68, 0.55) !important;
+            box-shadow: inset 0 0 20px rgba(239, 68, 68, 0.8) !important;
+            animation: pulse-check 1.5s infinite;
+        }
+
+        @keyframes pulse-check {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+
+        .square.legal-hint::after {
+            content: '';
+            position: absolute;
+            width: 26%;
+            height: 26%;
+            border-radius: 50%;
+            background: rgba(250, 190, 50, 0.5);
+            pointer-events: none;
+            z-index: 2;
+            box-shadow: 0 0 6px rgba(250, 190, 50, 0.25);
+        }
+
+        .square.legal-capture::after {
+            content: '';
+            position: absolute;
+            width: 84%;
+            height: 84%;
+            border-radius: 50%;
+            border: 4px solid rgba(250, 190, 50, 0.55);
+            background: transparent;
+            box-sizing: border-box;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .chess-piece {
+            width: 90%;
+            height: 90%;
+            object-fit: contain;
+            transition: transform 0.15s cubic-bezier(0.165, 0.84, 0.44, 1);
+            filter: drop-shadow(0px 3px 3px rgba(0, 0, 0, 0.35));
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .square:hover .chess-piece {
+            transform: scale(1.05);
+        }
+
+        /* SIDE PANEL */
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .panel-head {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 11px;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--win);
+            animation: pulse 2s infinite;
+        }
+
+        /* captured pieces */
+        .captured-row {
+            padding: 12px 16px;
+        }
+
+        .cap-label {
+            font-size: 10px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .cap-pieces {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            min-height: 28px;
+            align-items: center;
+        }
+
+        .cap-pieces img {
+            width: 22px;
+            height: 22px;
+            filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));
+        }
+
+        /* move history */
+        #move_list {
+            height: 140px;
+            overflow-y: auto;
+            padding: 12px 16px;
+            font-size: 13px;
+            line-height: 1.8;
+            color: var(--muted2);
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+
+        #move_list span.move-num {
+            color: var(--muted);
+            margin-right: 6px;
+            font-weight: 600;
+        }
+
+        #move_list span.move-text {
+            color: var(--text);
+            margin-right: 14px;
+            font-family: 'Orbitron', monospace;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* chat */
+        #chat_messages {
+            height: 150px;
+            overflow-y: auto;
+            padding: 14px 18px;
+            font-size: 13px;
+            line-height: 1.6;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+
+        #chat_messages .msg {
+            margin-bottom: 6px;
+            color: #8E9AA8;
+        }
+
+        #chat_messages .msg .author {
+            font-weight: 600;
+            margin-right: 6px;
+        }
+
+        #chat_messages .msg.mine .author {
+            color: var(--gold);
+        }
+
+        #chat_messages .msg.theirs .author {
+            color: #38bdf8;
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 8px;
+            padding: 12px 14px;
+            border-top: 1px solid var(--border);
+            background: rgba(9, 9, 14, 0.2);
+        }
+
+        .chat-input-row input {
+            flex: 1;
+            background: rgba(9, 9, 14, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: var(--text);
+            outline: none;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s;
+        }
+
+        .chat-input-row input:focus {
+            border-color: rgba(250, 190, 50, 0.4);
+        }
+
+        .btn-send {
+            background: var(--gold-dim);
+            border: 1px solid var(--gold-border);
+            border-radius: 10px;
+            color: var(--gold);
+            padding: 10px 18px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Orbitron', monospace;
+            white-space: nowrap;
+            letter-spacing: 1px;
+        }
+
+        .btn-send:hover {
+            background: rgba(250, 190, 50, 0.2);
+            box-shadow: 0 0 10px rgba(250, 190, 50, 0.15);
+        }
+
+        /* result box */
+        .result-box {
+            display: none;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            max-width: 1100px;
+            margin: 16px auto 0;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.1);
+        }
+
+        .result-box h2 {
+            font-family: 'Orbitron', monospace;
+            font-size: 18px;
+            color: var(--win);
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .result-box p {
+            font-size: 13px;
+            color: var(--muted2);
+        }
+
+        .btn-rematch {
+            display: none;
+            width: 100%;
+            max-width: 1100px;
+            margin: 16px auto 0;
+            padding: 16px;
+            border-radius: 14px;
+            font-family: 'Orbitron', monospace;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-rematch:hover {
+            background: linear-gradient(135deg, #34D399, #10B981);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .btn-rematch:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* PROMOTION MODAL */
+        .promo-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .promo-overlay.active {
+            display: flex;
+        }
+
+        .promo-box {
+            background: #16162a;
+            border: 1px solid var(--gold-border);
+            border-radius: 20px;
+            padding: 32px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            animation: scaleIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .promo-box h3 {
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            color: var(--gold);
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .promo-pieces {
+            display: flex;
+            gap: 12px;
+        }
+
+        .promotion_piece {
+            width: 76px;
+            height: 76px;
+            background: rgba(9, 9, 14, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .promotion_piece img {
+            width: 85%;
+            height: 85%;
+            filter: drop-shadow(0px 3px 3px rgba(0,0,0,0.3));
+            transition: transform 0.15s;
+        }
+
+        .promotion_piece:hover {
+            border-color: var(--gold);
+            background: var(--gold-dim);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(250, 190, 50, 0.2);
+        }
+
+        .promotion_piece:hover img {
+            transform: scale(1.08);
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        /* RESPONSIVE */
+        @media(max-width:780px) {
+            .game-body {
+                grid-template-columns: 1fr;
+            }
+
+            .side-panel {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .chat-full {
+                grid-column: 1/-1;
+            }
+        }
+
+        @media(max-width:480px) {
+            .side-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .chat-full {
+                grid-column: unset;
+            }
+
+            .game-header {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            #game {
+                padding: 12px 8px;
+            }
+            
+            .board-wrap {
+                padding: 8px;
+            }
+            
+            .board-coords-wrap {
+                grid-template-columns: 16px 1fr;
+                grid-template-rows: 1fr 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOBBY -->
+    <div id="lobby">
+        <div class="lobby-inner">
+            <div class="logo"><span class="logo-icon">♟</span> CHESS</div>
+            <p class="tagline">Multiplayer · Real-Time · Online</p>
+            <div class="card">
+                <p class="card-label">Your Identity</p>
+                <input type="text" id="player_name" class="field" placeholder="Enter your name">
+                <button id="create_game" class="btn-gold">Create New Game</button>
+                <div class="divider">or join with a code</div>
+                <div class="join-row">
+                    <input type="text" id="join_code" placeholder="Enter room code">
+                    <button id="join_game" class="btn-join">Join</button>
+                </div>
+                <div id="room_code" class="room-code-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME -->
+    <div id="game">
+
+        <div class="game-header">
+            <span class="game-logo">♟ CHESS</span>
+            <span id="my_color" class="color-badge"></span>
+        </div>
+
+        <div id="players" class="players-row"></div>
+
+        <div class="turn-bar">
+            <div class="turn-pill">
+                <span class="turn-dot" id="turn_dot" style="background:#F1F5F9;"></span>
+                <span id="turn_text">Waiting...</span>
+            </div>
+        </div>
+
+        <div class="game-body">
+
+            <!-- BOARD -->
+            <div class="board-wrap">
+                <div class="board-coords-wrap">
+                    <div class="rank-labels" id="rank_labels"></div>
+                    <div id="board"></div>
+                    <div class="file-labels" id="file_labels"></div>
+                </div>
+            </div>
+
+            <!-- SIDE PANEL -->
+            <div class="side-panel">
+
+                <!-- Captured pieces -->
+                <div class="panel-card">
+                    <div class="panel-head">Captured Pieces</div>
+                    <div class="captured-row">
+                        <div class="cap-label">White captured</div>
+                        <div class="cap-pieces" id="captured_white"></div>
+                    </div>
+                    <div class="captured-row" style="padding-top:0;">
+                        <div class="cap-label">Black captured</div>
+                        <div class="cap-pieces" id="captured_black"></div>
+                    </div>
+                </div>
+
+                <!-- Move history -->
+                <div class="panel-card">
+                    <div class="panel-head">Move History</div>
+                    <div id="move_list"></div>
+                </div>
+
+                <!-- Chat -->
+                <div class="panel-card chat-full">
+                    <div class="panel-head"><span class="live-dot"></span>Live Chat</div>
+                    <div id="chat_messages"></div>
+                    <div class="chat-input-row">
+                        <input type="text" id="chat_input" placeholder="Say something...">
+                        <button id="send_chat" class="btn-send">Send</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="result-box" id="game_result"></div>
+        <button class="btn-rematch" id="rematch_btn">Play Again</button>
+        <div style="text-align: center; margin-top: 36px; font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase;">Created by Imran</div>
+    </div>
+
+    <!-- PROMOTION MODAL -->
+    <div class="promo-overlay" id="promotion_modal">
+        <div class="promo-box">
+            <h3>Choose Promotion</h3>
+            <div class="promo-pieces">
+                <button class="promotion_piece" data-piece="q"></button>
+                <button class="promotion_piece" data-piece="r"></button>
+                <button class="promotion_piece" data-piece="b"></button>
+                <button class="promotion_piece" data-piece="n"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.js"></script>
+    <script>
+        const socket = io();
+        let pendingMove = null, legalMoves = [], myColor = "", currentRoom = null, myName = "", selectedSquare = null, selectedElement = null;
+
+        // Upgraded Vector SVG chess piece mappings via jsDelivr CDN (Lichess Cburnett theme)
+        const pieces = {
+            "r": `<img src="https://cdn.jsdelivr.net/gh/lichess-org/lila@master/public/piece/cburnett/bR.svg" class="chess-piece" alt="black rook">`,
+            "n": `<img src="https://cdn.jsdelivr.net/gh/lichess-org/lila@master/public/piece/cburnett/bN.svg" class="chess-piece" alt="black knight">`,
+            "b": `<img src="https://cdn.jsdelivr.net/gh/lichess-org/lila@master/public/piece/cburnett/bB.svg" class="chess-piece" alt="black bishop">`,
+            "q": `<img src="https://cdn.jsdelivr.net/gh/lichess-org/lila@master/public/piece/cburnett/bQ.svg" class="chess-piece" alt="black queen">`,
+            "k": `<img src="https://cdn.jsdelivr.net/gh/lichess-org/lila@master/public/piece/cburnett/bK.svg" class="chess-piece" alt="black king">`,
+            "p": `<img src="https://cdn.jsdelivr.net/gh/lichess-org/lila@master/public/piece/cburnett/bP.svg" class="chess-piece" alt="black pawn">`,
+            "R": `<img src="https://cdn.jsdelivr.net/gh/lichess-org/lila@master/public/piece/cburnett/wR.svg" class="chess-piece" alt="white rook">`,
+            "N": `<img src="https://cdn.jsdelivr.net/gh/lichess-org/lila@master/public/piece/cburnett/wN.svg" class="chess-piece" alt="white knight">`,
+            "B": `<img src="https://cdn.jsdelivr.net/gh/lichess-org/lila@master/public/piece/cburnett/wB.svg" class="chess-piece" alt="white bishop">`,
+            "Q": `<img src="https://cdn.jsdelivr.net/gh/lichess-org/lila@master/public/piece/cburnett/wQ.svg" class="chess-piece" alt="white queen">`,
+            "K": `<img src="https://cdn.jsdelivr.net/gh/lichess-org/lila@master/public/piece/cburnett/wK.svg" class="chess-piece" alt="white king">`,
+            "P": `<img src="https://cdn.jsdelivr.net/gh/lichess-org/lila@master/public/piece/cburnett/wP.svg" class="chess-piece" alt="white pawn">`
+        };
+
+        const board = document.getElementById("board");
+
+        function setTurn(txt, isWhite, isCheck) {
+            document.getElementById("turn_text").textContent = txt;
+            const dot = document.getElementById("turn_dot");
+            dot.style.background = isCheck ? "var(--check)" : (isWhite ? "#F1F5F9" : "var(--gold)");
+            if (isCheck) {
+                dot.style.boxShadow = "0 0 10px var(--check)";
+            } else {
+                dot.style.boxShadow = "none";
+            }
+        }
+
+        function buildCoords(flipped) {
+            const ranks = document.getElementById("rank_labels");
+            const files = document.getElementById("file_labels");
+            ranks.innerHTML = ""; files.innerHTML = "";
+            const rankOrder = flipped ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1];
+            const fileOrder = flipped ? ["h", "g", "f", "e", "d", "c", "b", "a"] : ["a", "b", "c", "d", "e", "f", "g", "h"];
+            rankOrder.forEach(r => { const s = document.createElement("span"); s.textContent = r; ranks.appendChild(s); });
+            fileOrder.forEach(f => { const s = document.createElement("span"); s.textContent = f; files.appendChild(s); });
+        }
+
+        socket.on("legal_moves", (data) => {
+            clearHighlights(false); // don't clear last-move/check highlights
+            legalMoves = data.moves;
+            legalMoves.forEach(move => {
+                const t = document.querySelector(`[data-square="${move}"]`);
+                if (t) {
+                    const hasPiece = t.innerHTML.trim() !== "";
+                    t.classList.add(hasPiece ? "legal-capture" : "legal-hint");
+                }
+            });
+        });
+
+        document.getElementById("create_game").addEventListener("click", () => {
+            const n = document.getElementById("player_name").value.trim();
+            if (!n) { alert("Enter your name"); return; }
+            myName = n;
+            socket.emit("create_chess_game", { player_name: n });
+        });
+
+        socket.on("chess_room_created", (data) => {
+            currentRoom = data.room_code;
+            const rc = document.getElementById("room_code");
+            rc.textContent = data.room_code;
+            rc.style.display = "block";
+        });
+
+        document.getElementById("join_game").addEventListener("click", () => {
+            const n = document.getElementById("player_name").value.trim();
+            const r = document.getElementById("join_code").value.trim();
+            if (!n) { alert("Enter your name"); return; }
+            if (!r) { alert("Enter room code"); return; }
+            myName = n; currentRoom = r;
+            socket.emit("join_chess_game", { player_name: n, room_code: r });
+        });
+
+        socket.on("chess_started", (data) => {
+            currentRoom = data.room;
+            myColor = data.player1.name === myName ? "White" : "Black";
+            const flipped = myColor === "Black";
+            buildBoard(flipped);
+            buildCoords(flipped);
+            renderBoard(data.fen);
+            document.getElementById("lobby").style.display = "none";
+            document.getElementById("game").style.display = "block";
+
+            const badge = document.getElementById("my_color");
+            badge.textContent = "You: " + myColor;
+            badge.className = "color-badge " + (myColor === "White" ? "badge-white" : "badge-black");
+
+            document.getElementById("players").innerHTML = `
+                <div class="p-tag"><div class="p-icon white">♔</div><span>${data.player1.name} (White)</span></div>
+                <span class="vs">VS</span>
+                <div class="p-tag"><div class="p-icon black">♚</div><span>${data.player2.name} (Black)</span></div>
+            `;
+            setTurn("White's Turn", true, false);
+        });
+
+        socket.on("error", (data) => alert(data.message));
+
+        socket.on("board_state", (data) => {
+            renderBoard(data.fen);
+            updateCapturedPieces(data.captured_white, data.captured_black);
+            const isW = data.turn === "White";
+            const txt = data.turn + "'s Turn" + (data.check ? " — CHECK!" : "");
+            setTurn(txt, isW, data.check);
+
+            // Highlight last move
+            highlightLastMove(data.last_move);
+
+            // Highlight King if in check
+            if (data.check) {
+                highlightCheck(data.turn);
+            } else {
+                clearCheckHighlight();
+            }
+        });
+
+        function renderBoard(fen) {
+            const rows = fen.split("/");
+            const squares = document.querySelectorAll(".square");
+            squares.forEach(s => s.innerHTML = "");
+            let arr = [];
+            rows.forEach(row => {
+                for (let ch of row) {
+                    if (!isNaN(ch)) { for (let i = 0; i < parseInt(ch); i++) arr.push(""); }
+                    else arr.push(pieces[ch]);
+                }
+            });
+            if (myColor === "Black") arr.reverse();
+            arr.forEach((p, i) => { 
+                if (p) {
+                    squares[i].innerHTML = p; 
+                }
+            });
+        }
+
+        socket.on("chess_game_over", (data) => {
+            const box = document.getElementById("game_result");
+            box.style.display = "block";
+            box.innerHTML = `<h2>Game Over</h2><p>Winner: <strong style="color:var(--win)">${data.winner}</strong> &nbsp;·&nbsp; ${data.reason}</p>`;
+            const rb = document.getElementById("rematch_btn");
+            rb.style.display = "block";
+        });
+
+        socket.on("chess_draw", (data) => {
+            const box = document.getElementById("game_result");
+            box.style.display = "block";
+            box.innerHTML = `<h2>Draw</h2><p>${data.reason}</p>`;
+            document.getElementById("rematch_btn").style.display = "block";
+        });
+
+        function clearHighlights(clearAll = true) {
+            document.querySelectorAll(".square").forEach(s => {
+                s.classList.remove("selected", "legal-hint", "legal-capture");
+                if (clearAll) {
+                    s.classList.remove("last-move", "in-check");
+                }
+            });
+        }
+
+        function highlightLastMove(lastMove) {
+            document.querySelectorAll(".square.last-move").forEach(s => s.classList.remove("last-move"));
+            if (!lastMove) return;
+            const fromSq = document.querySelector(`[data-square="${lastMove.from}"]`);
+            const toSq = document.querySelector(`[data-square="${lastMove.to}"]`);
+            if (fromSq) fromSq.classList.add("last-move");
+            if (toSq) toSq.classList.add("last-move");
+        }
+
+        function highlightCheck(turn) {
+            clearCheckHighlight();
+            const kingImgName = turn === "White" ? "wK.svg" : "bK.svg";
+            const squares = document.querySelectorAll(".square");
+            for (let sq of squares) {
+                const img = sq.querySelector("img");
+                if (img && img.src.includes(kingImgName)) {
+                    sq.classList.add("in-check");
+                    break;
+                }
+            }
+        }
+
+        function clearCheckHighlight() {
+            document.querySelectorAll(".square.in-check").forEach(s => s.classList.remove("in-check"));
+        }
+
+        function updateCapturedPieces(wCap, bCap) {
+            const wd = document.getElementById("captured_white");
+            const bd = document.getElementById("captured_black");
+            wd.innerHTML = ""; bd.innerHTML = "";
+            if (wCap) wCap.forEach(p => wd.innerHTML += pieces[p]);
+            if (bCap) bCap.forEach(p => bd.innerHTML += pieces[p]);
+        }
+
+        function buildBoard(flipped = false) {
+            board.innerHTML = "";
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    let aR = flipped ? 7 - row : row;
+                    let aC = flipped ? 7 - col : col;
+                    const sq = document.createElement("div");
+                    sq.classList.add("square");
+                    sq.classList.add((aR + aC) % 2 === 0 ? "light" : "dark");
+                    sq.dataset.row = aR; sq.dataset.col = aC;
+                    const file = String.fromCharCode(97 + aC);
+                    sq.dataset.square = file + (8 - aR);
+                    sq.addEventListener("click", () => {
+                        if (selectedSquare === null) {
+                            selectedSquare = sq.dataset.square;
+                            selectedElement = sq;
+                            sq.classList.add("selected");
+                            socket.emit("get_legal_moves", { room: currentRoom, square: selectedSquare });
+                            return;
+                        }
+                        const from = selectedSquare, to = sq.dataset.square;
+                        selectedElement.classList.remove("selected");
+                        clearHighlights(false);
+                        selectedSquare = null; selectedElement = null;
+                        if ((from[1] === "7" && to[1] === "8") || (from[1] === "2" && to[1] === "1")) {
+                            pendingMove = { from, to };
+                            // Dynamically populate promo modal buttons with correct color SVGs
+                            const isWhitePromo = to[1] === "8";
+                            document.querySelectorAll(".promotion_piece").forEach(btn => {
+                                const pCode = btn.dataset.piece;
+                                const actualKey = isWhitePromo ? pCode.toUpperCase() : pCode.toLowerCase();
+                                btn.innerHTML = pieces[actualKey];
+                            });
+                            document.getElementById("promotion_modal").classList.add("active");
+                            return;
+                        }
+                        socket.emit("make_chess_move", { room: currentRoom, from, to });
+                    });
+                    board.appendChild(sq);
+                }
+            }
+        }
+
+        document.getElementById("rematch_btn").addEventListener("click", () => {
+            socket.emit("chess_rematch_request", { room: currentRoom });
+            document.getElementById("rematch_btn").disabled = true;
+        });
+
+        socket.on("chess_rematch_started", (data) => {
+            renderBoard(data.fen);
+            document.getElementById("game_result").style.display = "none";
+            document.getElementById("game_result").innerHTML = "";
+            const rb = document.getElementById("rematch_btn");
+            rb.style.display = "none"; rb.disabled = false;
+            document.getElementById("move_list").innerHTML = "";
+            document.getElementById("captured_white").innerHTML = "";
+            document.getElementById("captured_black").innerHTML = "";
+            clearHighlights(true);
+            setTurn("White's Turn", true, false);
+        });
+
+        socket.on("move_history", (data) => {
+            const ml = document.getElementById("move_list");
+            ml.innerHTML = "";
+            data.moves.forEach((move, i) => {
+                ml.innerHTML += `<span class="move-num">${i + 1}.</span><span class="move-text">${move}</span>`;
+                if ((i + 1) % 2 === 0) ml.innerHTML += "<br>";
+            });
+            ml.scrollTop = ml.scrollHeight;
+        });
+
+        document.querySelectorAll(".promotion_piece").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const piece = btn.dataset.piece;
+                document.getElementById("promotion_modal").classList.remove("active");
+                socket.emit("make_chess_move", { room: currentRoom, from: pendingMove.from, to: pendingMove.to, promotion: piece });
+                pendingMove = null;
+            });
+        });
+
+        document.getElementById("send_chat").addEventListener("click", () => {
+            const msg = document.getElementById("chat_input").value.trim();
+            if (!msg) return;
+            socket.emit("chess_chat_message", { room: currentRoom, player: myName, message: msg });
+            document.getElementById("chat_input").value = "";
+        });
+
+        socket.on("chess_chat_message", (data) => {
+            const chat = document.getElementById("chat_messages");
+            const isMine = data.player === myName;
+            chat.innerHTML += `<div class="msg ${isMine ? "mine" : "theirs"}"><span class="author">${data.player}:</span> ${data.message}</div>`;
+            chat.scrollTop = chat.scrollHeight;
+        });
+
+        document.getElementById("chat_input").addEventListener("keypress", (e) => {
+            if (e.key === "Enter") document.getElementById("send_chat").click();
+        });
+    </script>
+</body>
+
+</html>

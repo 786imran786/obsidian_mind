@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Online Tic Tac Toe</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap');
 
         * {
             margin: 0;
@@ -15,20 +15,24 @@
         }
 
         :root {
-            --x-color: #7C3AED;
-            --o-color: #0EA5E9;
-            --bg: #0F0F1A;
-            --surface: #1A1A2E;
-            --surface2: #16213E;
-            --border: rgba(255, 255, 255, 0.08);
+            --x-color: #a78bfa;
+            --x-glow: rgba(124, 58, 237, 0.35);
+            --o-color: #38bdf8;
+            --o-glow: rgba(14, 165, 233, 0.35);
+            --bg: #09090E;
+            --surface: rgba(26, 26, 46, 0.45);
+            --border: rgba(255, 255, 255, 0.06);
             --text: #F1F5F9;
-            --muted: #94A3B8;
+            --muted: #64748B;
             --win: #10B981;
         }
 
         body {
             font-family: 'Inter', sans-serif;
             background: var(--bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.07) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(14, 165, 233, 0.05) 0px, transparent 50%);
             color: var(--text);
             min-height: 100vh;
             display: flex;
@@ -40,6 +44,12 @@
         .screen {
             width: 100%;
             max-width: 460px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         #lobby {
@@ -52,10 +62,12 @@
             font-weight: 900;
             letter-spacing: 2px;
             margin-bottom: 6px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.05);
         }
 
         .logo span:nth-child(1) {
             color: var(--x-color);
+            text-shadow: 0 0 10px var(--x-glow);
         }
 
         .logo span:nth-child(2) {
@@ -64,12 +76,13 @@
 
         .logo span:nth-child(3) {
             color: var(--o-color);
+            text-shadow: 0 0 10px var(--o-glow);
         }
 
         .tagline {
-            font-size: 12px;
+            font-size: 11px;
             color: var(--muted);
-            letter-spacing: 3px;
+            letter-spacing: 4px;
             text-transform: uppercase;
             margin-bottom: 40px;
         }
@@ -77,8 +90,11 @@
         .card {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 28px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
         }
 
         .card-title {
@@ -87,24 +103,27 @@
             text-transform: uppercase;
             color: var(--muted);
             margin-bottom: 16px;
+            font-weight: 600;
         }
 
         .field {
             width: 100%;
-            background: var(--bg);
+            background: rgba(9, 9, 14, 0.6);
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 12px 16px;
+            border-radius: 12px;
+            padding: 14px 18px;
             font-size: 15px;
             color: var(--text);
             font-family: 'Inter', sans-serif;
             outline: none;
-            transition: border-color 0.2s;
+            transition: all 0.25s ease;
             margin-bottom: 20px;
         }
 
         .field:focus {
-            border-color: var(--x-color);
+            border-color: rgba(124, 58, 237, 0.5);
+            box-shadow: 0 0 12px rgba(124, 58, 237, 0.15);
+            background: rgba(9, 9, 14, 0.8);
         }
 
         .divider {
@@ -114,6 +133,8 @@
             color: var(--muted);
             font-size: 12px;
             margin: 20px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
         .divider::before,
@@ -126,25 +147,31 @@
 
         .btn {
             width: 100%;
-            padding: 13px 20px;
-            border-radius: 10px;
+            padding: 14px 20px;
+            border-radius: 12px;
             font-size: 14px;
-            font-weight: 600;
-            letter-spacing: 1px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
             cursor: pointer;
-            transition: all 0.2s;
-            font-family: 'Inter', sans-serif;
+            transition: all 0.25s ease;
+            font-family: 'Orbitron', monospace;
             border: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, var(--x-color), #A855F7);
+            background: linear-gradient(135deg, #7C3AED, #6D28D9);
             color: white;
             margin-bottom: 20px;
         }
 
         .btn-primary:hover {
-            opacity: 0.9;
+            background: linear-gradient(135deg, #8B5CF6, #7C3AED);
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.3);
             transform: translateY(-1px);
         }
 
@@ -156,52 +183,57 @@
 
         .join-row input {
             flex: 1;
-            background: var(--bg);
+            background: rgba(9, 9, 14, 0.6);
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 12px 16px;
+            border-radius: 12px;
+            padding: 14px 18px;
             font-size: 15px;
             color: var(--text);
             font-family: 'Inter', sans-serif;
             outline: none;
-            transition: border-color 0.2s;
+            transition: all 0.25s ease;
         }
 
         .join-row input:focus {
-            border-color: var(--o-color);
+            border-color: rgba(14, 165, 233, 0.5);
+            box-shadow: 0 0 12px rgba(14, 165, 233, 0.15);
+            background: rgba(9, 9, 14, 0.8);
         }
 
         .btn-secondary {
-            background: linear-gradient(135deg, var(--o-color), #38BDF8);
+            background: linear-gradient(135deg, #0EA5E9, #0284C7);
             color: white;
-            padding: 13px 20px;
-            border-radius: 10px;
+            padding: 14px 20px;
+            border-radius: 12px;
             font-size: 14px;
-            font-weight: 600;
-            letter-spacing: 1px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
             cursor: pointer;
             border: none;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Orbitron', monospace;
             white-space: nowrap;
-            transition: all 0.2s;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
         }
 
         .btn-secondary:hover {
-            opacity: 0.9;
+            background: linear-gradient(135deg, #38BDF8, #0EA5E9);
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.3);
             transform: translateY(-1px);
         }
 
         .room-code-display {
-            background: rgba(124, 58, 237, 0.1);
-            border: 1px dashed rgba(124, 58, 237, 0.4);
-            border-radius: 10px;
-            padding: 14px;
+            background: rgba(124, 58, 237, 0.08);
+            border: 1px dashed rgba(124, 58, 237, 0.3);
+            border-radius: 12px;
+            padding: 16px;
             font-family: 'Orbitron', monospace;
-            font-size: 22px;
-            letter-spacing: 6px;
+            font-size: 24px;
+            letter-spacing: 8px;
             color: var(--x-color);
+            text-shadow: 0 0 10px rgba(124, 58, 237, 0.2);
             text-align: center;
-            margin-top: 20px;
+            margin-top: 24px;
             display: none;
         }
 
@@ -222,26 +254,28 @@
             font-size: 16px;
             font-weight: 700;
             color: var(--muted);
+            letter-spacing: 1px;
         }
 
         .symbol-badge {
             font-family: 'Orbitron', monospace;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
-            padding: 6px 14px;
+            padding: 6px 16px;
             border-radius: 20px;
+            letter-spacing: 1px;
         }
 
         .symbol-badge.x {
-            background: rgba(124, 58, 237, 0.15);
+            background: rgba(124, 58, 237, 0.1);
             color: var(--x-color);
-            border: 1px solid rgba(124, 58, 237, 0.3);
+            border: 1px solid rgba(124, 58, 237, 0.25);
         }
 
         .symbol-badge.o {
-            background: rgba(14, 165, 233, 0.15);
+            background: rgba(14, 165, 233, 0.1);
             color: var(--o-color);
-            border: 1px solid rgba(14, 165, 233, 0.3);
+            border: 1px solid rgba(14, 165, 233, 0.25);
         }
 
         .players-row {
@@ -249,7 +283,7 @@
             align-items: center;
             justify-content: center;
             gap: 12px;
-            margin-bottom: 16px;
+            margin-bottom: 20px;
         }
 
         .player-tag {
@@ -258,26 +292,27 @@
             gap: 8px;
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 8px 14px;
+            border-radius: 12px;
+            padding: 10px 16px;
             font-size: 13px;
-            font-weight: 500;
+            font-weight: 600;
             flex: 1;
             justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
         }
 
         .player-tag.x-tag {
-            border-color: rgba(124, 58, 237, 0.3);
+            border-color: rgba(124, 58, 237, 0.2);
         }
 
         .player-tag.o-tag {
-            border-color: rgba(14, 165, 233, 0.3);
+            border-color: rgba(14, 165, 233, 0.2);
         }
 
         .player-symbol {
             font-family: 'Orbitron', monospace;
-            font-size: 15px;
-            font-weight: 700;
+            font-size: 16px;
+            font-weight: 900;
         }
 
         .player-symbol.x {
@@ -304,14 +339,15 @@
         .turn-pill {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 8px 20px;
+            gap: 10px;
+            padding: 8px 24px;
             border-radius: 20px;
             font-size: 13px;
             font-weight: 600;
             letter-spacing: 0.5px;
             background: var(--surface);
             border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
 
         .turn-dot {
@@ -322,43 +358,43 @@
         }
 
         @keyframes pulse {
-
-            0%,
-            100% {
+            0%, 100% {
                 opacity: 1;
                 transform: scale(1);
             }
-
             50% {
-                opacity: 0.5;
-                transform: scale(0.7);
+                opacity: 0.4;
+                transform: scale(0.65);
             }
         }
 
         #board {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 16px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px;
             padding: 16px;
-            margin-bottom: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.35);
         }
 
         .board-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
+            gap: 12px;
         }
 
         .cell {
             aspect-ratio: 1;
-            background: var(--bg);
+            background: rgba(9, 9, 14, 0.55);
             border: 1px solid var(--border);
-            border-radius: 12px;
+            border-radius: 14px;
             font-family: 'Orbitron', monospace;
-            font-size: 36px;
+            font-size: 44px;
             font-weight: 900;
             cursor: pointer;
-            transition: all 0.15s;
+            transition: all 0.2s cubic-bezier(0.165, 0.84, 0.44, 1);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -367,46 +403,55 @@
         }
 
         .cell:hover:not(.taken) {
-            background: rgba(255, 255, 255, 0.04);
+            background: rgba(255, 255, 255, 0.05);
             border-color: rgba(255, 255, 255, 0.15);
+            transform: scale(1.02);
         }
 
         .cell.x-cell {
             color: var(--x-color);
-            border-color: rgba(124, 58, 237, 0.4);
-            background: rgba(124, 58, 237, 0.06);
+            border-color: rgba(124, 58, 237, 0.3);
+            background: rgba(124, 58, 237, 0.05);
+            text-shadow: 0 0 12px var(--x-glow);
         }
 
         .cell.o-cell {
             color: var(--o-color);
-            border-color: rgba(14, 165, 233, 0.4);
-            background: rgba(14, 165, 233, 0.06);
+            border-color: rgba(14, 165, 233, 0.3);
+            background: rgba(14, 165, 233, 0.05);
+            text-shadow: 0 0 12px var(--o-glow);
         }
 
         .cell.win-cell {
             background: rgba(16, 185, 129, 0.12) !important;
             border-color: var(--win) !important;
             color: var(--win) !important;
+            text-shadow: 0 0 12px rgba(16, 185, 129, 0.5) !important;
+            transform: scale(1.03);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+            z-index: 2;
         }
 
         .chat-section {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 16px;
+            border-radius: 20px;
             overflow: hidden;
-            margin-bottom: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
         }
 
         .chat-header {
-            padding: 12px 16px;
+            padding: 14px 18px;
             border-bottom: 1px solid var(--border);
             font-size: 11px;
-            letter-spacing: 2px;
+            letter-spacing: 2.5px;
             text-transform: uppercase;
             color: var(--muted);
             display: flex;
             align-items: center;
             gap: 8px;
+            font-weight: 700;
         }
 
         .chat-dot {
@@ -418,9 +463,9 @@
         }
 
         #chat_box {
-            height: 130px;
+            height: 140px;
             overflow-y: auto;
-            padding: 12px 16px;
+            padding: 14px 18px;
             font-size: 13px;
             line-height: 1.6;
             scrollbar-width: thin;
@@ -428,73 +473,81 @@
         }
 
         #chat_box p {
-            margin-bottom: 4px;
-            color: var(--muted);
+            margin-bottom: 6px;
+            color: #8E9AA8;
         }
 
         #chat_box strong {
             color: var(--text);
+            font-weight: 600;
+            margin-right: 6px;
         }
 
         .chat-input-row {
             display: flex;
             gap: 8px;
-            padding: 10px 12px;
+            padding: 12px 14px;
             border-top: 1px solid var(--border);
+            background: rgba(9, 9, 14, 0.2);
         }
 
         .chat-input-row input {
             flex: 1;
-            background: var(--bg);
+            background: rgba(9, 9, 14, 0.6);
             border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 9px 12px;
+            border-radius: 10px;
+            padding: 10px 14px;
             font-size: 13px;
             color: var(--text);
             outline: none;
             font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s;
         }
 
         .chat-input-row input:focus {
-            border-color: rgba(124, 58, 237, 0.5);
+            border-color: rgba(124, 58, 237, 0.4);
         }
 
         .btn-send {
-            background: rgba(124, 58, 237, 0.2);
+            background: rgba(124, 58, 237, 0.15);
             border: 1px solid rgba(124, 58, 237, 0.3);
-            border-radius: 8px;
-            color: var(--x-color);
-            padding: 9px 16px;
+            border-radius: 10px;
+            color: #a78bfa;
+            padding: 10px 18px;
             font-size: 13px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             transition: all 0.2s;
             white-space: nowrap;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Orbitron', monospace;
+            letter-spacing: 1.5px;
         }
 
         .btn-send:hover {
-            background: rgba(124, 58, 237, 0.3);
+            background: rgba(124, 58, 237, 0.25);
+            box-shadow: 0 0 10px rgba(124, 58, 237, 0.2);
         }
 
         #rematch_btn {
             display: none;
             width: 100%;
-            padding: 14px;
+            padding: 16px;
             background: linear-gradient(135deg, #10B981, #059669);
             border: none;
-            border-radius: 12px;
+            border-radius: 14px;
             color: white;
             font-size: 15px;
             font-weight: 700;
             font-family: 'Orbitron', monospace;
-            letter-spacing: 1px;
+            letter-spacing: 2px;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.25s ease;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
         }
 
         #rematch_btn:hover {
-            opacity: 0.9;
+            background: linear-gradient(135deg, #34D399, #10B981);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.45);
             transform: translateY(-1px);
         }
 
@@ -502,6 +555,7 @@
             opacity: 0.5;
             cursor: not-allowed;
             transform: none;
+            box-shadow: none;
         }
     </style>
 </head>
@@ -576,6 +630,7 @@
         </div>
 
         <button id="rematch_btn">Play Again</button>
+        <div style="text-align: center; margin-top: 36px; font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase;">Created by Imran</div>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.js"></script>

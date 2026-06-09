@@ -1,5 +1,5 @@
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap');
 
     * {
         margin: 0;
@@ -9,26 +9,45 @@
 
     body,
     html {
-        background: #0F0F1A;
+        background: #09090E;
+        background-image: 
+            radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.08) 0px, transparent 50%),
+            radial-gradient(at 100% 100%, rgba(250, 190, 50, 0.05) 0px, transparent 50%);
+        min-height: 100vh;
+        color: #F1F5F9;
+        font-family: 'Inter', sans-serif;
+    }
+
+    body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0 24px;
     }
 
     .gs-wrap {
-        background: #0F0F1A;
-        min-height: 520px;
-        padding: 40px 28px 48px;
-        font-family: 'Inter', sans-serif;
-        color: #F1F5F9;
+        width: 100%;
+        max-width: 900px;
+        margin: auto 0;
+        padding: 40px 0;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
     }
 
     .gs-logo {
         font-family: 'Orbitron', monospace;
-        font-size: 13px;
+        font-size: 14px;
         font-weight: 700;
-        letter-spacing: 3px;
-        color: #475569;
+        letter-spacing: 4px;
+        color: #64748B;
         text-align: center;
-        margin-bottom: 36px;
+        margin-bottom: 24px;
         text-transform: uppercase;
+        text-shadow: 0 0 20px rgba(255, 255, 255, 0.05);
     }
 
     .gs-hero {
@@ -38,19 +57,22 @@
 
     .gs-title {
         font-family: 'Orbitron', monospace;
-        font-size: 28px;
+        font-size: clamp(32px, 6vw, 42px);
         font-weight: 900;
-        letter-spacing: 1px;
-        margin-bottom: 10px;
+        letter-spacing: 1.5px;
+        margin-bottom: 12px;
         color: #F1F5F9;
+        text-shadow: 0 0 30px rgba(255, 255, 255, 0.05);
     }
 
     .gs-title span {
-        color: #7C3AED;
+        background: linear-gradient(135deg, #A78BFA, #7C3AED);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
     }
 
     .gs-sub {
-        font-size: 14px;
+        font-size: 15px;
         color: #64748B;
         letter-spacing: 0.5px;
     }
@@ -58,96 +80,109 @@
     .gs-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 20px;
-        max-width: 560px;
+        gap: 32px;
+        max-width: 760px;
         margin: 0 auto;
     }
 
     .gs-card {
-        background: #1A1A2E;
-        border: 1px solid rgba(255, 255, 255, 0.07);
-        border-radius: 20px;
-        padding: 28px 24px 24px;
+        background: rgba(26, 26, 46, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 24px;
+        padding: 36px 28px 28px;
         cursor: pointer;
-        transition: border-color 0.2s, background 0.2s;
+        transition: border-color 0.3s, background 0.3s, transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s;
         text-align: center;
         position: relative;
         overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
     }
 
     .gs-card.chess:hover {
-        border-color: rgba(250, 190, 50, 0.5);
-        background: #1E1C2A;
+        border-color: rgba(250, 190, 50, 0.45);
+        background: rgba(30, 27, 46, 0.65);
+        transform: translateY(-8px);
+        box-shadow: 0 15px 35px rgba(250, 190, 50, 0.12);
     }
 
     .gs-card.ttt:hover {
-        border-color: rgba(124, 58, 237, 0.5);
-        background: #1C1A2E;
+        border-color: rgba(124, 58, 237, 0.45);
+        background: rgba(26, 24, 46, 0.65);
+        transform: translateY(-8px);
+        box-shadow: 0 15px 35px rgba(124, 58, 237, 0.12);
     }
 
     .gs-card-badge {
         position: absolute;
-        top: 14px;
-        right: 14px;
-        font-size: 10px;
-        font-weight: 600;
-        letter-spacing: 1px;
-        padding: 3px 10px;
+        top: 16px;
+        right: 16px;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        padding: 4px 12px;
         border-radius: 20px;
         text-transform: uppercase;
     }
 
     .badge-chess {
-        background: rgba(250, 190, 50, 0.12);
+        background: rgba(250, 190, 50, 0.1);
         color: #FABE32;
         border: 1px solid rgba(250, 190, 50, 0.25);
     }
 
     .badge-ttt {
-        background: rgba(124, 58, 237, 0.12);
+        background: rgba(124, 58, 237, 0.1);
         color: #A78BFA;
         border: 1px solid rgba(124, 58, 237, 0.25);
     }
 
     .gs-board {
-        width: 100px;
-        height: 100px;
-        margin: 0 auto 22px;
-        border-radius: 12px;
+        width: 110px;
+        height: 110px;
+        margin: 0 auto 28px;
+        border-radius: 16px;
         overflow: hidden;
         display: grid;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        transition: transform 0.3s;
+    }
+
+    .gs-card:hover .gs-board {
+        transform: scale(1.06);
     }
 
     .chess-board {
         grid-template-columns: repeat(4, 1fr);
         grid-template-rows: repeat(4, 1fr);
         border: 1px solid rgba(250, 190, 50, 0.2);
-        border-radius: 12px;
     }
 
     .chess-sq {
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 16px;
+        font-size: 18px;
     }
 
     .sq-light {
-        background: #2C2840;
+        background: #EEEED2;
     }
 
     .sq-dark {
-        background: #1A1530;
+        background: #769656;
     }
 
     .ttt-board {
         grid-template-columns: repeat(3, 1fr);
         grid-template-rows: repeat(3, 1fr);
-        gap: 5px;
-        padding: 5px;
+        gap: 6px;
+        padding: 6px;
         background: #0F0F1A;
         border: 1px solid rgba(124, 58, 237, 0.2);
-        border-radius: 12px;
     }
 
     .ttt-cell {
@@ -163,39 +198,47 @@
 
     .ttt-x {
         color: #7C3AED;
+        text-shadow: 0 0 10px rgba(124, 58, 237, 0.5);
     }
 
     .ttt-o {
         color: #0EA5E9;
+        text-shadow: 0 0 10px rgba(14, 165, 233, 0.5);
     }
 
     .gs-game-name {
         font-family: 'Orbitron', monospace;
-        font-size: 17px;
+        font-size: 20px;
         font-weight: 700;
-        margin-bottom: 6px;
+        margin-bottom: 8px;
+        letter-spacing: 1px;
     }
 
     .chess .gs-game-name {
         color: #FABE32;
+        text-shadow: 0 0 15px rgba(250, 190, 50, 0.2);
     }
 
     .ttt .gs-game-name {
         color: #A78BFA;
+        text-shadow: 0 0 15px rgba(167, 139, 250, 0.2);
     }
 
     .gs-desc {
-        font-size: 12px;
-        color: #64748B;
+        font-size: 13px;
+        color: #8E9AA8;
         line-height: 1.6;
-        margin-bottom: 22px;
+        margin-bottom: 24px;
+        min-height: 62px;
     }
 
     .gs-stats {
         display: flex;
         justify-content: center;
-        gap: 20px;
-        margin-bottom: 22px;
+        gap: 24px;
+        margin-bottom: 28px;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        padding-top: 20px;
     }
 
     .gs-stat {
@@ -213,56 +256,76 @@
     }
 
     .ttt .gs-stat-val {
-        color: #7C3AED;
+        color: #A78BFA;
     }
 
     .gs-stat-label {
-        font-size: 10px;
-        color: #475569;
-        letter-spacing: 0.5px;
+        font-size: 9px;
+        color: #64748B;
+        letter-spacing: 1px;
         text-transform: uppercase;
-        margin-top: 2px;
+        margin-top: 4px;
     }
 
     .gs-play-btn {
         width: 100%;
-        padding: 12px;
-        border-radius: 10px;
+        padding: 14px;
+        border-radius: 12px;
         font-size: 13px;
         font-weight: 700;
         font-family: 'Orbitron', monospace;
-        letter-spacing: 1px;
+        letter-spacing: 1.5px;
         cursor: pointer;
         border: none;
-        transition: opacity 0.2s, transform 0.15s;
-    }
-
-    .gs-play-btn:hover {
-        opacity: 0.88;
-        transform: translateY(-1px);
+        transition: all 0.25s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
 
     .gs-play-btn:active {
-        transform: scale(0.98);
+        transform: scale(0.97);
     }
 
     .btn-chess {
-        background: #FABE32;
-        color: #1A1530;
+        background: linear-gradient(135deg, #FABE32, #E5A91A);
+        color: #0F0F1A;
+    }
+
+    .btn-chess:hover {
+        background: linear-gradient(135deg, #FCD34D, #FABE32);
+        box-shadow: 0 6px 20px rgba(250, 190, 50, 0.35);
+        transform: translateY(-1px);
     }
 
     .btn-ttt {
-        background: #7C3AED;
+        background: linear-gradient(135deg, #7C3AED, #6D28D9);
         color: #fff;
+    }
+
+    .btn-ttt:hover {
+        background: linear-gradient(135deg, #8B5CF6, #7C3AED);
+        box-shadow: 0 6px 20px rgba(124, 58, 237, 0.35);
+        transform: translateY(-1px);
     }
 
     .gs-footer {
         text-align: center;
-        margin-top: 36px;
+        margin-top: 48px;
         font-size: 11px;
-        color: #334155;
-        letter-spacing: 1px;
+        color: #475569;
+        letter-spacing: 2px;
         text-transform: uppercase;
+    }
+
+    a {
+        text-decoration: none;
+        width: 100%;
+    }
+
+    @media (max-width: 640px) {
+        .gs-grid {
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
     }
 </style>
 
@@ -280,22 +343,22 @@
             <span class="gs-card-badge badge-chess">Strategy</span>
             <div class="gs-board">
                 <div class="chess-board">
-                    <div class="chess-sq sq-light"><span style="color:#FABE32;font-size:15px;">&#9820;</span></div>
-                    <div class="chess-sq sq-dark"><span style="color:#FABE32;font-size:15px;">&#9822;</span></div>
-                    <div class="chess-sq sq-light"><span style="color:#FABE32;font-size:15px;">&#9821;</span></div>
-                    <div class="chess-sq sq-dark"><span style="color:#FABE32;font-size:15px;">&#9818;</span></div>
+                    <div class="chess-sq sq-light"><span style="color:#769656;font-size:15px;">&#9820;</span></div>
+                    <div class="chess-sq sq-dark"><span style="color:#EEEED2;font-size:15px;">&#9822;</span></div>
+                    <div class="chess-sq sq-light"><span style="color:#769656;font-size:15px;">&#9821;</span></div>
+                    <div class="chess-sq sq-dark"><span style="color:#EEEED2;font-size:15px;">&#9818;</span></div>
                     <div class="chess-sq sq-dark"></div>
-                    <div class="chess-sq sq-light"><span style="color:#FABE32;font-size:12px;">&#9823;</span></div>
-                    <div class="chess-sq sq-dark"><span style="color:#FABE32;font-size:12px;">&#9823;</span></div>
+                    <div class="chess-sq sq-light"><span style="color:#769656;font-size:12px;">&#9823;</span></div>
+                    <div class="chess-sq sq-dark"><span style="color:#EEEED2;font-size:12px;">&#9823;</span></div>
                     <div class="chess-sq sq-light"></div>
-                    <div class="chess-sq sq-light"><span style="color:#e2e8f0;font-size:12px;">&#9817;</span></div>
+                    <div class="chess-sq sq-light"><span style="color:#769656;font-size:12px;">&#9817;</span></div>
                     <div class="chess-sq sq-dark"></div>
                     <div class="chess-sq sq-light"></div>
-                    <div class="chess-sq sq-dark"><span style="color:#e2e8f0;font-size:12px;">&#9817;</span></div>
-                    <div class="chess-sq sq-dark"><span style="color:#e2e8f0;font-size:15px;">&#9814;</span></div>
-                    <div class="chess-sq sq-light"><span style="color:#e2e8f0;font-size:15px;">&#9816;</span></div>
-                    <div class="chess-sq sq-dark"><span style="color:#e2e8f0;font-size:15px;">&#9815;</span></div>
-                    <div class="chess-sq sq-light"><span style="color:#e2e8f0;font-size:15px;">&#9812;</span></div>
+                    <div class="chess-sq sq-dark"><span style="color:#EEEED2;font-size:12px;">&#9817;</span></div>
+                    <div class="chess-sq sq-dark"><span style="color:#EEEED2;font-size:15px;">&#9814;</span></div>
+                    <div class="chess-sq sq-light"><span style="color:#769656;font-size:15px;">&#9816;</span></div>
+                    <div class="chess-sq sq-dark"><span style="color:#EEEED2;font-size:15px;">&#9815;</span></div>
+                    <div class="chess-sq sq-light"><span style="color:#769656;font-size:15px;">&#9812;</span></div>
                 </div>
             </div>
             <div class="gs-game-name">Chess</div>
@@ -314,8 +377,9 @@
                     <div class="gs-stat-label">Mode</div>
                 </div>
             </div>
-            <button class="gs-play-btn btn-chess"
-                onclick="sendPrompt('Build the multiplayer Chess game with the same dark UI style')">Play Chess</button>
+            <a href="/chess_multiplayer">
+                <button class="gs-play-btn btn-chess">Play Chess</button>
+            </a>
         </div>
 
         <div class="gs-card ttt">
@@ -330,8 +394,7 @@
                     <div class="ttt-cell ttt-o">O</div>
                     <div class="ttt-cell ttt-o">O</div>
                     <div class="ttt-cell"></div>
-                    <div class="ttt-cell" style="color:#10B981;font-family:'Orbitron',monospace;font-weight:900;">X
-                    </div>
+                    <div class="ttt-cell" style="color:#10B981;font-family:'Orbitron',monospace;font-weight:900;">X</div>
                 </div>
             </div>
             <div class="gs-game-name">Tic Tac Toe</div>
@@ -357,5 +420,5 @@
 
     </div>
 
-    <div class="gs-footer">Real-time multiplayer · Pick a game to begin</div>
+    <div class="gs-footer">Real-time multiplayer · Pick a game to begin · Created by Imran</div>
 </div>
