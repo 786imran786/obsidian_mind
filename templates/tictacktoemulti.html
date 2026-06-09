@@ -240,6 +240,30 @@
         /* GAME SCREEN */
         #game {
             display: none;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .game-header,
+        .players-row,
+        .turn-indicator {
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .game-body {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
         }
 
         .game-header {
@@ -375,7 +399,6 @@
             -webkit-backdrop-filter: blur(16px);
             border-radius: 20px;
             padding: 16px;
-            margin-bottom: 24px;
             box-shadow: 0 15px 35px rgba(0,0,0,0.35);
         }
 
@@ -437,7 +460,7 @@
             border: 1px solid var(--border);
             border-radius: 20px;
             overflow: hidden;
-            margin-bottom: 20px;
+            margin-bottom: 0;
             box-shadow: 0 10px 25px rgba(0,0,0,0.25);
         }
 
@@ -557,6 +580,18 @@
             transform: none;
             box-shadow: none;
         }
+
+        @media (max-width: 720px) {
+            .game-body {
+                grid-template-columns: 1fr;
+            }
+            .left-panel {
+                order: 2;
+            }
+            #board {
+                order: 1;
+            }
+        }
     </style>
 </head>
 
@@ -587,7 +622,7 @@
     </div>
 
     <!-- GAME -->
-    <div id="game" class="screen">
+    <div id="game">
 
         <div class="game-header">
             <span class="game-logo">X TACTICS O</span>
@@ -603,34 +638,39 @@
             </div>
         </div>
 
-        <div id="board">
-            <div class="board-grid">
-                <button class="cell" data-row="0" data-col="0"></button>
-                <button class="cell" data-row="0" data-col="1"></button>
-                <button class="cell" data-row="0" data-col="2"></button>
-                <button class="cell" data-row="1" data-col="0"></button>
-                <button class="cell" data-row="1" data-col="1"></button>
-                <button class="cell" data-row="1" data-col="2"></button>
-                <button class="cell" data-row="2" data-col="0"></button>
-                <button class="cell" data-row="2" data-col="1"></button>
-                <button class="cell" data-row="2" data-col="2"></button>
+        <div class="game-body">
+            <!-- LEFT PANEL: CHAT & ACTIONS -->
+            <div class="left-panel">
+                <div class="chat-section">
+                    <div class="chat-header">
+                        <span class="chat-dot"></span>
+                        Live Chat
+                    </div>
+                    <div id="chat_box"></div>
+                    <div class="chat-input-row">
+                        <input type="text" id="chat_input" placeholder="Say something...">
+                        <button id="send_chat" class="btn-send">Send</button>
+                    </div>
+                </div>
+                <button id="rematch_btn">Play Again</button>
+                <div style="text-align: center; margin-top: 24px; font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase;">Created by Imran</div>
+            </div>
+
+            <!-- RIGHT PANEL: BOARD -->
+            <div id="board">
+                <div class="board-grid">
+                    <button class="cell" data-row="0" data-col="0"></button>
+                    <button class="cell" data-row="0" data-col="1"></button>
+                    <button class="cell" data-row="0" data-col="2"></button>
+                    <button class="cell" data-row="1" data-col="0"></button>
+                    <button class="cell" data-row="1" data-col="1"></button>
+                    <button class="cell" data-row="1" data-col="2"></button>
+                    <button class="cell" data-row="2" data-col="0"></button>
+                    <button class="cell" data-row="2" data-col="1"></button>
+                    <button class="cell" data-row="2" data-col="2"></button>
+                </div>
             </div>
         </div>
-
-        <div class="chat-section">
-            <div class="chat-header">
-                <span class="chat-dot"></span>
-                Live Chat
-            </div>
-            <div id="chat_box"></div>
-            <div class="chat-input-row">
-                <input type="text" id="chat_input" placeholder="Say something...">
-                <button id="send_chat" class="btn-send">Send</button>
-            </div>
-        </div>
-
-        <button id="rematch_btn">Play Again</button>
-        <div style="text-align: center; margin-top: 36px; font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase;">Created by Imran</div>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.js"></script>
